@@ -1,0 +1,15 @@
+<Application x:Class="LendroExplorer.App.LendroApplication"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/LendroExplorer;component/Themes/Tokens.xaml" />
+        <ResourceDictionary Source="/LendroExplorer;component/Themes/Icons.xaml" />
+        <ResourceDictionary Source="/LendroExplorer;component/Assets/Logo.xaml" />
+        <ResourceDictionary Source="/LendroExplorer;component/Themes/Controls.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

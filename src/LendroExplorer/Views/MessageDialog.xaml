@@ -1,0 +1,39 @@
+<Window x:Class="LendroExplorer.Views.MessageDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:LendroExplorer.Views.Controls"
+        xmlns:l="clr-namespace:LendroExplorer.Localization"
+        Style="{StaticResource ChromeWindowStyle}"
+        Width="460"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="36" ResizeBorderThickness="0" CornerRadius="0" GlassFrameThickness="-1" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+  <Border Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid Margin="24,20,24,20">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <StackPanel Orientation="Horizontal">
+        <Border x:Name="Badge" Width="32" Height="32" CornerRadius="{DynamicResource RadiusPill}" Background="{DynamicResource HoverBrush}" Margin="0,0,12,0">
+          <c:IconGlyph x:Name="BadgeIcon" Data="{StaticResource IconInfo}" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" />
+        </Border>
+        <TextBlock x:Name="TitleBlock" Style="{StaticResource TitleText}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+      </StackPanel>
+      <TextBlock x:Name="MessageBlock" Grid.Row="1" Margin="0,16,0,0" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBodyLarge}" />
+      <TextBlock x:Name="DetailBlock" Grid.Row="2" Margin="0,8,0,0" TextWrapping="Wrap" Style="{StaticResource SecondaryText}" />
+      <CheckBox x:Name="OptionBox" Grid.Row="3" Margin="0,16,0,0" Visibility="Collapsed" />
+      <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+        <Button x:Name="PrimaryButton" Style="{StaticResource AccentButton}" MinWidth="110" IsDefault="True" Click="OnPrimary" />
+        <Button x:Name="CancelButton" MinWidth="110" Margin="8,0,0,0" IsCancel="True" Content="{l:T Common_Cancel}" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

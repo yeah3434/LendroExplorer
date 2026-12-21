@@ -1,0 +1,261 @@
+<UserControl x:Class="LendroExplorer.Views.FolderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:LendroExplorer.Views.Controls"
+             xmlns:l="clr-namespace:LendroExplorer.Localization"
+             xmlns:local="clr-namespace:LendroExplorer.Views"
+             x:Name="Root"
+             Focusable="False">
+  <UserControl.Resources>
+    <DataTemplate x:Key="GroupHeaderTemplate">
+      <Grid Height="36" Margin="10,4,12,0" Background="Transparent" Cursor="Hand">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <c:IconGlyph x:Name="Chevron" Data="{StaticResource IconChevronDown}" Width="12" Height="12" Margin="0,0,8,0" Foreground="{DynamicResource TextSecondaryBrush}" RenderTransformOrigin="0.5,0.5">
+          <c:IconGlyph.RenderTransform>
+            <RotateTransform x:Name="ChevronRotation" Angle="0" />
+          </c:IconGlyph.RenderTransform>
+        </c:IconGlyph>
+        <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="{DynamicResource FontSizeBodyLarge}" />
+        <TextBlock Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}">
+          <Run Text="(" /><Run Text="{Binding Count, Mode=OneWay}" /><Run Text=")" />
+        </TextBlock>
+        <Rectangle Grid.Column="3" Height="1" Margin="12,0,0,0" VerticalAlignment="Center" Fill="{DynamicResource DividerBrush}" />
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsCollapsed}" Value="True">
+          <Setter TargetName="Chevron" Property="Data" Value="{StaticResource IconChevronRight}" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style x:Key="DetailsHeaderRow" TargetType="ListViewItem" BasedOn="{StaticResource GroupHeaderListViewItem}">
+      <Setter Property="ContentTemplate" Value="{StaticResource GroupHeaderTemplate}" />
+    </Style>
+    <Style x:Key="WrapHeaderItem" TargetType="ListBoxItem" BasedOn="{StaticResource GroupHeaderListBoxItem}">
+      <Setter Property="ContentTemplate" Value="{StaticResource GroupHeaderTemplate}" />
+    </Style>
+    <c:EntryContainerStyleSelector x:Key="DetailsStyleSelector" ItemStyle="{StaticResource DetailsListViewItem}" HeaderStyle="{StaticResource DetailsHeaderRow}" />
+    <c:EntryContainerStyleSelector x:Key="WrapStyleSelector" ItemStyle="{StaticResource FileListBoxItem}" HeaderStyle="{StaticResource WrapHeaderItem}" />
+
+    <Style x:Key="RenameBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Visibility" Value="{Binding IsRenaming, Converter={StaticResource BoolToVisibility}}" />
+      <Setter Property="c:RenameBehavior.Item" Value="{Binding}" />
+    </Style>
+
+    <Style x:Key="NameText" TargetType="TextBlock">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="c:HighlightText.Text" Value="{Binding DisplayName}" />
+      <Setter Property="c:HighlightText.Ranges" Value="{Binding Highlights}" />
+      <Setter Property="Visibility" Value="{Binding IsRenaming, Converter={StaticResource InverseBoolToVisibility}}" />
+    </Style>
+
+    <Style x:Key="CloudBadge" TargetType="c:IconGlyph">
+      <Setter Property="Width" Value="11" />
+      <Setter Property="Height" Value="11" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Data" Value="{Binding Cloud, Converter={StaticResource CloudStateToGeometry}}" />
+      <Setter Property="Visibility" Value="{Binding HasCloudBadge, Converter={StaticResource BoolToVisibility}}" />
+    </Style>
+
+    <DataTemplate x:Key="CellName">
+      <Grid Margin="2,0,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+          <Image c:ShellImage.Item="{Binding}" c:ShellImage.Size="16" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
+          <c:IconGlyph Style="{StaticResource CloudBadge}" Margin="-4,0,0,-4" />
+        </Grid>
+        <TextBlock Grid.Column="1" Style="{StaticResource NameText}" />
+        <TextBox Grid.Column="1" Style="{StaticResource RenameBox}" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="CellModified">
+      <TextBlock Text="{Binding ModifiedText}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+    </DataTemplate>
+    <DataTemplate x:Key="CellCreated">
+      <TextBlock Text="{Binding CreatedText}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+    </DataTemplate>
+    <DataTemplate x:Key="CellType">
+      <TextBlock Text="{Binding TypeName}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+    </DataTemplate>
+    <DataTemplate x:Key="CellSize">
+      <TextBlock Text="{Binding SizeText}" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" HorizontalAlignment="Stretch" TextTrimming="CharacterEllipsis" />
+    </DataTemplate>
+    <DataTemplate x:Key="CellAttributes">
+      <TextBlock Text="{Binding AttributesText}" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="{DynamicResource MonoFont}" />
+    </DataTemplate>
+    <DataTemplate x:Key="CellLocation">
+      <TextBlock Text="{Binding FolderText}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FolderText}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="ListTemplate">
+      <Grid Margin="8,0" VerticalAlignment="Center">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid Width="16" Height="16" Margin="0,0,8,0">
+          <Image c:ShellImage.Item="{Binding}" c:ShellImage.Size="16" Width="16" Height="16" />
+          <c:IconGlyph Style="{StaticResource CloudBadge}" Margin="-4,0,0,-4" />
+        </Grid>
+        <TextBlock Grid.Column="1" Style="{StaticResource NameText}" />
+        <TextBox Grid.Column="1" Style="{StaticResource RenameBox}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="TilesTemplate">
+      <Grid Margin="10,6">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid Width="48" Height="48" Margin="0,0,12,0" VerticalAlignment="Center">
+          <Image c:ShellImage.Item="{Binding}" c:ShellImage.Size="48" Width="48" Height="48" />
+          <c:IconGlyph Style="{StaticResource CloudBadge}" Width="13" Height="13" />
+        </Grid>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <Grid>
+            <TextBlock Style="{StaticResource NameText}" FontWeight="SemiBold" />
+            <TextBox Style="{StaticResource RenameBox}" />
+          </Grid>
+          <TextBlock x:Name="Secondary" Text="{Binding TypeName}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSizeCaption}" />
+          <ProgressBar x:Name="Capacity" Style="{StaticResource CapacityBar}" Margin="0,5,0,3" Value="{Binding UsedFraction, Mode=OneWay}" Maximum="1" Visibility="Collapsed" Tag="{Binding IsNearlyFull}" />
+          <TextBlock x:Name="Tertiary" Text="{Binding FriendlySizeText}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSizeCaption}" />
+        </StackPanel>
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Kind}" Value="Drive">
+          <Setter TargetName="Capacity" Property="Visibility" Value="Visible" />
+          <Setter TargetName="Secondary" Property="Visibility" Value="Collapsed" />
+          <Setter TargetName="Tertiary" Property="Text" Value="{Binding CapacityText}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding TotalBytes}" Value="0">
+          <Setter TargetName="Capacity" Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="IconsSmallTemplate">
+      <Grid Margin="8,0" VerticalAlignment="Center">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid Width="16" Height="16" Margin="0,0,8,0">
+          <Image c:ShellImage.Item="{Binding}" c:ShellImage.Size="16" Width="16" Height="16" />
+          <c:IconGlyph Style="{StaticResource CloudBadge}" Margin="-4,0,0,-4" />
+        </Grid>
+        <TextBlock Grid.Column="1" Style="{StaticResource NameText}" />
+        <TextBox Grid.Column="1" Style="{StaticResource RenameBox}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="IconsMediumTemplate">
+      <Grid Margin="6">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Width="48" Height="48" Margin="0,4,0,6" HorizontalAlignment="Center">
+          <Image c:ShellImage.Item="{Binding}" c:ShellImage.Size="48" Width="48" Height="48" />
+          <c:IconGlyph Style="{StaticResource CloudBadge}" Width="13" Height="13" />
+        </Grid>
+        <TextBlock Grid.Row="1" Style="{StaticResource NameText}" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="36" VerticalAlignment="Top" />
+        <TextBox Grid.Row="1" Style="{StaticResource RenameBox}" TextWrapping="Wrap" VerticalAlignment="Top" TextAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="IconsLargeTemplate">
+      <Grid Margin="6">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Width="96" Height="96" Margin="0,4,0,6" HorizontalAlignment="Center">
+          <Image c:ShellImage.Item="{Binding}" c:ShellImage.Size="96" Width="96" Height="96" />
+          <c:IconGlyph Style="{StaticResource CloudBadge}" Width="15" Height="15" />
+        </Grid>
+        <TextBlock Grid.Row="1" Style="{StaticResource NameText}" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="36" VerticalAlignment="Top" />
+        <TextBox Grid.Row="1" Style="{StaticResource RenameBox}" TextWrapping="Wrap" VerticalAlignment="Top" TextAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="IconsExtraLargeTemplate">
+      <Grid Margin="6">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Width="256" Height="256" Margin="0,2,0,6" HorizontalAlignment="Center">
+          <Image c:ShellImage.Item="{Binding}" c:ShellImage.Size="256" Width="256" Height="256" />
+          <c:IconGlyph Style="{StaticResource CloudBadge}" Width="18" Height="18" />
+        </Grid>
+        <TextBlock Grid.Row="1" Style="{StaticResource NameText}" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="20" VerticalAlignment="Top" />
+        <TextBox Grid.Row="1" Style="{StaticResource RenameBox}" VerticalAlignment="Top" TextAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+    <c:FileListView x:Name="DetailsList"
+                    Style="{StaticResource DetailsListStyle}"
+                    SelectionMode="Extended"
+                    ItemContainerStyleSelector="{StaticResource DetailsStyleSelector}"
+                    VirtualizingPanel.IsVirtualizing="True"
+                    VirtualizingPanel.VirtualizationMode="Recycling"
+                    VirtualizingPanel.ScrollUnit="Pixel"
+                    VirtualizingPanel.CacheLengthUnit="Page"
+                    VirtualizingPanel.CacheLength="1,1"
+                    ScrollViewer.IsDeferredScrollingEnabled="False"
+                    ScrollViewer.CanContentScroll="True"
+                    IsTextSearchEnabled="True"
+                    TextSearch.TextPath="DisplayName"
+                    AllowDrop="True"
+                    Visibility="Collapsed">
+      <ListView.View>
+        <GridView x:Name="DetailsGrid" AllowsColumnReorder="True" />
+      </ListView.View>
+    </c:FileListView>
+
+    <c:FileListBox x:Name="WrapList"
+                   Style="{StaticResource PlainListBox}"
+                   SelectionMode="Extended"
+                   ItemContainerStyleSelector="{StaticResource WrapStyleSelector}"
+                   VirtualizingPanel.IsVirtualizing="True"
+                   VirtualizingPanel.VirtualizationMode="Recycling"
+                   ScrollViewer.CanContentScroll="True"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   IsTextSearchEnabled="True"
+                   TextSearch.TextPath="DisplayName"
+                   AllowDrop="True"
+                   Padding="8,4,8,8"
+                   Visibility="Collapsed">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate>
+          <c:VirtualizingWrapPanel ItemWidth="{Binding ItemWidth, ElementName=Root}" ItemHeight="{Binding ItemHeight, ElementName=Root}" HeaderHeight="40" />
+        </ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+    </c:FileListBox>
+
+    <ProgressBar x:Name="LoadingBar" VerticalAlignment="Top" Height="2" IsIndeterminate="True" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" Margin="12,0" />
+
+    <StackPanel x:Name="MessagePanel" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460" Visibility="{Binding Message, Converter={StaticResource NullToVisibility}}" IsHitTestVisible="True">
+      <c:IconGlyph x:Name="MessageIcon" Data="{StaticResource IconFolder}" Width="40" Height="40" Foreground="{DynamicResource TextDisabledBrush}" Margin="0,0,0,12" />
+      <TextBlock Text="{Binding Message}" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{DynamicResource FontSizeBodyLarge}" />
+      <Button x:Name="RetryButton" Content="{l:T Nav_Retry}" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="{Binding IsError, Converter={StaticResource BoolToVisibility}}" Click="OnRetry" />
+    </StackPanel>
+  </Grid>
+</UserControl>

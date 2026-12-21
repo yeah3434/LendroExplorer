@@ -1,0 +1,288 @@
+<Window x:Class="LendroExplorer.Views.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:LendroExplorer.Views.Controls"
+        xmlns:l="clr-namespace:LendroExplorer.Localization"
+        xmlns:vm="clr-namespace:LendroExplorer.ViewModels"
+        xmlns:s="clr-namespace:System;assembly=System.Runtime"
+        Style="{StaticResource ChromeWindowStyle}"
+        Title="{Binding WindowTitle}"
+        Width="1060"
+        Height="720"
+        MinWidth="860"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/LendroExplorer;component/Views/PreferenceSections.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <DataTemplate x:Key="SetupSummary" DataType="{x:Type vm:SetupViewModel}">
+        <StackPanel>
+          <Border Style="{StaticResource Card}" MaxWidth="640" HorizontalAlignment="Left" Width="640">
+            <ItemsControl ItemsSource="{Binding Summary}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:SummaryRow}">
+                  <Grid Margin="0,7">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="170" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+          <TextBlock Style="{StaticResource PrefRowLabel}" Text="{l:T Setup_InstallLocation}" Visibility="{Binding Reconfigure, Converter={StaticResource InverseBoolToVisibility}}" />
+          <Border Style="{StaticResource Card}" Padding="12,10" MaxWidth="640" Width="640" HorizontalAlignment="Left" Visibility="{Binding Reconfigure, Converter={StaticResource InverseBoolToVisibility}}">
+            <DockPanel>
+              <c:IconGlyph DockPanel.Dock="Left" Data="{StaticResource IconFolder}" Width="16" Height="16" Margin="0,0,10,0" Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="{Binding InstallLocation}" FontFamily="{DynamicResource MonoFont}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </DataTemplate>
+
+      <Style x:Key="StepItem" TargetType="ListBoxItem">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ListBoxItem">
+              <Border x:Name="Root" Height="40" Padding="10,0" Margin="0,1" CornerRadius="{DynamicResource RadiusControl}" Background="Transparent">
+                <ContentPresenter VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Root" Property="Background" Value="{DynamicResource HoverBrush}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                  <Setter TargetName="Root" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                  <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Border x:Name="RootBorder" Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="40" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <Grid>
+        <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+          <Image Source="{StaticResource LogoImage}" Width="16" Height="16" Margin="0,0,10,0" />
+          <TextBlock Text="{Binding WindowTitle}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+          <Button Style="{StaticResource WindowButton}" Click="OnMinimize" ToolTip="{l:T Window_Minimize}">
+            <c:IconGlyph Data="{StaticResource IconMinimize}" Width="12" Height="12" />
+          </Button>
+          <Button x:Name="CloseButton" Style="{StaticResource CloseWindowButton}" Click="OnClose" ToolTip="{l:T Window_Close}">
+            <c:IconGlyph Data="{StaticResource IconClose}" Width="12" Height="12" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="270" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Margin="20,10,16,20">
+          <StackPanel DockPanel.Dock="Top" Margin="6,0,0,22">
+            <Image Source="{StaticResource LogoImage}" Width="52" Height="52" HorizontalAlignment="Left" />
+            <TextBlock Style="{StaticResource TitleText}" Text="{l:T Setup_Welcome}" Margin="0,14,0,0" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Visibility="{Binding ShowQuick, Converter={StaticResource BoolToVisibility}}">
+            <Button Style="{StaticResource AccentButton}" HorizontalAlignment="Stretch" Command="{Binding QuickCommand}">
+              <StackPanel Orientation="Horizontal">
+                <c:IconGlyph Data="{StaticResource IconSpark}" Width="15" Height="15" Margin="0,0,8,0" Foreground="{DynamicResource OnAccentBrush}" />
+                <TextBlock Text="{l:T Setup_Quick}" />
+              </StackPanel>
+            </Button>
+            <TextBlock Style="{StaticResource SecondaryText}" Text="{l:T Setup_QuickHint}" Margin="2,8,0,0" />
+          </StackPanel>
+          <ListBox x:Name="StepList" Style="{StaticResource PlainListBox}" ItemsSource="{Binding Steps}" ItemContainerStyle="{StaticResource StepItem}" SelectedIndex="{Binding StepIndex, Mode=OneWay}" SelectionChanged="OnStepSelectionChanged" IsEnabled="{Binding IsEditable, Mode=OneWay}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:OptionItem}">
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="24" Height="24" CornerRadius="12" BorderThickness="1.5" BorderBrush="{DynamicResource BorderStrongBrush}" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Value, Converter={StaticResource StepNumber}}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
+                  </Border>
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+
+        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0" Margin="0,4,16,16">
+          <Grid>
+            <Grid x:Name="StepsPanel">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <Grid x:Name="StepBody">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition x:Name="PreviewColumn" Width="0" />
+                </Grid.ColumnDefinitions>
+                <ScrollViewer x:Name="StepScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                  <StackPanel x:Name="StepPage" Margin="36,30,36,24">
+                    <TextBlock Style="{StaticResource DisplayText}" Text="{Binding StepTitle}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource SecondaryText}" FontSize="{DynamicResource FontSizeBody}" Text="{Binding StepHint}" Margin="0,8,0,18" MaxWidth="640" HorizontalAlignment="Left" />
+                    <ContentControl x:Name="StepHost" Focusable="False" />
+                  </StackPanel>
+                </ScrollViewer>
+                <Border x:Name="PreviewCard" Grid.Column="1" Margin="0,30,24,24" Visibility="Collapsed">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Setup_PreviewCaption}" Margin="2,0,0,8" />
+                    <Border CornerRadius="{DynamicResource RadiusPanel}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" Background="{DynamicResource WindowBackgroundBrush}" ClipToBounds="True">
+                      <Grid>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="34" />
+                          <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" Margin="10,0">
+                          <Border Height="26" Padding="10,0" Margin="0,8,0,0" CornerRadius="{DynamicResource RadiusTabTop}" Background="{DynamicResource SurfaceBrush}">
+                            <StackPanel Orientation="Horizontal">
+                              <c:IconGlyph Data="{StaticResource IconHome}" Width="12" Height="12" Margin="0,0,6,0" Foreground="{DynamicResource AccentBrush}" />
+                              <TextBlock Text="{l:T Nav_Home}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Border>
+                        </StackPanel>
+                        <Grid Grid.Row="1" Background="{DynamicResource SurfaceBrush}">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                          </Grid.ColumnDefinitions>
+                          <StackPanel Background="{DynamicResource SidebarBrush}" Margin="0,0,0,0">
+                            <Border Margin="6,8,6,2" Padding="8,0" Height="{DynamicResource SidebarRowHeight}" CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource SelectionBrush}">
+                              <StackPanel Orientation="Horizontal">
+                                <c:IconGlyph Data="{StaticResource IconHome}" Width="12" Height="12" Margin="0,0,6,0" Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock Text="{l:T Nav_Home}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                            <Border Margin="6,0,6,2" Padding="8,0" Height="{DynamicResource SidebarRowHeight}">
+                              <StackPanel Orientation="Horizontal">
+                                <c:IconGlyph Data="{StaticResource IconGallery}" Width="12" Height="12" Margin="0,0,6,0" />
+                                <TextBlock Text="{l:T Nav_Gallery}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                            <Border Margin="6,0,6,2" Padding="8,0" Height="{DynamicResource SidebarRowHeight}">
+                              <StackPanel Orientation="Horizontal">
+                                <c:IconGlyph Data="{StaticResource IconThisPC}" Width="12" Height="12" Margin="0,0,6,0" />
+                                <TextBlock Text="{l:T Nav_ThisPC}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Margin="8,8,8,10">
+                            <Grid Margin="6,0,6,4">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                              </Grid.ColumnDefinitions>
+                              <TextBlock Text="{l:T Column_Name}" Style="{StaticResource SecondaryText}" />
+                              <TextBlock Grid.Column="1" Text="{l:T Column_Modified}" Style="{StaticResource SecondaryText}" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding PreviewFolders}" Focusable="False" AlternationCount="100">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:PreviewFolder}">
+                                  <Border x:Name="Row" Height="{DynamicResource RowHeight}" Padding="6,0" CornerRadius="{DynamicResource RadiusControl}" Margin="0,0,0,1">
+                                    <Grid>
+                                      <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                      </Grid.ColumnDefinitions>
+                                      <c:IconGlyph Data="{Binding IconKey, Converter={StaticResource ResourceKeyToGeometry}}" Width="13" Height="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}" />
+                                      <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                      <TextBlock Grid.Column="2" Text="{Binding Modified}" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </Grid>
+                                  </Border>
+                                  <DataTemplate.Triggers>
+                                    <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                      <Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                                      <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource SelectionBorderBrush}" />
+                                      <Setter TargetName="Row" Property="BorderThickness" Value="1" />
+                                    </Trigger>
+                                  </DataTemplate.Triggers>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border HorizontalAlignment="Right" Margin="0,12,0,0" Padding="14,6" CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource AccentGradientBrush}">
+                              <TextBlock Text="{l:T Common_Ok}" Foreground="{DynamicResource OnAccentBrush}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
+                            </Border>
+                          </StackPanel>
+                        </Grid>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Grid.Row="1" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="24,14">
+                <DockPanel>
+                  <Button x:Name="PrimaryButton" DockPanel.Dock="Right" Style="{StaticResource AccentButton}" MinWidth="120" Content="{Binding PrimaryText}" Command="{Binding NextCommand}" IsDefault="True" />
+                  <Button DockPanel.Dock="Right" Style="{StaticResource SubtleButton}" MinWidth="100" Margin="0,0,10,0" Content="{l:T Common_Back}" Command="{Binding BackCommand}" Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibility}}" />
+                  <TextBlock Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Text="{Binding StepCounterText}" />
+                </DockPanel>
+              </Border>
+            </Grid>
+
+            <StackPanel x:Name="WorkingPanel" VerticalAlignment="Center" HorizontalAlignment="Center" Width="460" Visibility="Collapsed">
+              <Image Source="{StaticResource LogoImage}" Width="64" Height="64" />
+              <TextBlock Style="{StaticResource TitleText}" Text="{Binding WorkingTitle}" HorizontalAlignment="Center" Margin="0,18,0,0" />
+              <ProgressBar Height="6" Margin="0,22,0,0" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" />
+              <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding ProgressText}" HorizontalAlignment="Center" Margin="0,10,0,0" />
+            </StackPanel>
+
+            <StackPanel x:Name="DonePanel" VerticalAlignment="Center" HorizontalAlignment="Center" Width="480" Visibility="Collapsed">
+              <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource AccentGradientBrush}" HorizontalAlignment="Center">
+                <c:IconGlyph Data="{StaticResource IconCheck}" Width="30" Height="30" Foreground="{DynamicResource OnAccentBrush}" />
+              </Border>
+              <TextBlock Style="{StaticResource DisplayText}" Text="{Binding DoneTitle}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,20,0,0" />
+              <TextBlock Style="{StaticResource SecondaryText}" FontSize="{DynamicResource FontSizeBody}" Text="{Binding DoneHint}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,10,0,0" />
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,28,0,0">
+                <Button Style="{StaticResource SubtleButton}" MinWidth="120" Content="{l:T Setup_Finish}" Command="{Binding FinishCommand}">
+                  <Button.CommandParameter>
+                    <s:Boolean>False</s:Boolean>
+                  </Button.CommandParameter>
+                </Button>
+                <Button x:Name="OpenNowButton" Style="{StaticResource AccentButton}" MinWidth="140" Margin="10,0,0,0" Content="{l:T Setup_OpenNow}" Command="{Binding FinishCommand}" IsDefault="True">
+                  <Button.CommandParameter>
+                    <s:Boolean>True</s:Boolean>
+                  </Button.CommandParameter>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel x:Name="FailedPanel" VerticalAlignment="Center" HorizontalAlignment="Center" Width="500" Visibility="Collapsed">
+              <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource DangerSoftBrush}" HorizontalAlignment="Center">
+                <c:IconGlyph Data="{StaticResource IconInfo}" Width="30" Height="30" Foreground="{DynamicResource DangerBrush}" />
+              </Border>
+              <TextBlock Text="{Binding ErrorText}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,20,0,0" />
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,26,0,0">
+                <Button Style="{StaticResource SubtleButton}" MinWidth="120" Content="{l:T Common_Close}" Click="OnClose" />
+                <Button Style="{StaticResource AccentButton}" MinWidth="120" Margin="10,0,0,0" Content="{l:T Nav_Retry}" Command="{Binding BackCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

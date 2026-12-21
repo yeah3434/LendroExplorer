@@ -1,0 +1,280 @@
+<Window x:Class="LendroExplorer.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:LendroExplorer.Views.Controls"
+        xmlns:l="clr-namespace:LendroExplorer.Localization"
+        xmlns:local="clr-namespace:LendroExplorer.Views"
+        xmlns:vm="clr-namespace:LendroExplorer.ViewModels"
+        Style="{StaticResource ChromeWindowStyle}"
+        Title="LendroExplorer"
+        Width="1280"
+        Height="800"
+        MinWidth="720"
+        MinHeight="440"
+        ResizeMode="CanResize">
+  <Window.Resources>
+    <Style x:Key="TabCloseButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style x:Key="CommandBarSeparator" TargetType="Rectangle">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Margin" Value="6,0" />
+      <Setter Property="Fill" Value="{DynamicResource DividerBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="ToolbarIcon" TargetType="c:IconGlyph">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+  </Window.Resources>
+
+  <Border x:Name="RootBorder" Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition x:Name="TitleRow" Height="40" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <Grid x:Name="TitleBar">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Image Source="{StaticResource LogoImage}" Width="16" Height="16" Margin="14,4,10,0" VerticalAlignment="Center" />
+        <ListBox x:Name="TabStrip"
+                 Grid.Column="1"
+                 ItemsSource="{Binding Tabs}"
+                 SelectedItem="{Binding SelectedTab}"
+                 ItemContainerStyle="{StaticResource TabStripItem}"
+                 HorizontalAlignment="Left"
+                 VerticalAlignment="Bottom"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Focusable="False"
+                 WindowChrome.IsHitTestVisibleInChrome="True"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.Template>
+            <ControlTemplate TargetType="ListBox">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="4,6,0,0" Width="32" Height="30" VerticalAlignment="Center" Command="{Binding [tab.new]}" ToolTip="{l:T Nav_NewTab}" WindowChrome.IsHitTestVisibleInChrome="True">
+                  <c:IconGlyph Data="{StaticResource IconPlus}" Style="{StaticResource ToolbarIcon}" />
+                </Button>
+                <ItemsPresenter />
+              </DockPanel>
+            </ControlTemplate>
+          </ListBox.Template>
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <c:TabStripPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:TabViewModel}">
+              <Grid Margin="10,0,4,0" ToolTip="{Binding Title}" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <c:IconGlyph x:Name="TabIcon" Data="{Binding IconKey, Converter={StaticResource ResourceKeyToGeometry}}" Width="14" Height="14" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Style="{StaticResource TabCloseButton}" Margin="4,0,0,0" Command="{Binding DataContext[tab.close], RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" ToolTip="{l:T Nav_CloseTab}">
+                  <c:IconGlyph Data="{StaticResource IconClose}" Width="10" Height="10" />
+                </Button>
+              </Grid>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                  <Setter TargetName="TabIcon" Property="Data" Value="{StaticResource IconRefresh}" />
+                  <Setter TargetName="TabIcon" Property="Opacity" Value="0.7" />
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+          <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" Click="OnMinimize" ToolTip="{l:T Window_Minimize}">
+            <c:IconGlyph Data="{StaticResource IconMinimize}" Width="12" Height="12" />
+          </Button>
+          <Button x:Name="MaximizeButton" Style="{StaticResource WindowButton}" Click="OnMaximize">
+            <c:IconGlyph x:Name="MaximizeGlyph" Data="{StaticResource IconMaximize}" Width="12" Height="12" />
+          </Button>
+          <Button x:Name="CloseButton" Style="{StaticResource CloseWindowButton}" Click="OnClose" ToolTip="{l:T Window_Close}">
+            <c:IconGlyph Data="{StaticResource IconClose}" Width="12" Height="12" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+        <Grid Margin="10,7,10,6">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="BackButton" Style="{StaticResource IconButton}" Command="{Binding [nav.back]}" ToolTip="{l:T Nav_Back}" ContextMenuOpening="OnHistoryMenuOpening" Tag="back">
+              <c:IconGlyph Data="{StaticResource IconBack}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Button x:Name="ForwardButton" Style="{StaticResource IconButton}" Command="{Binding [nav.forward]}" ToolTip="{l:T Nav_Forward}" ContextMenuOpening="OnHistoryMenuOpening" Tag="forward">
+              <c:IconGlyph Data="{StaticResource IconForward}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Button Style="{StaticResource IconButton}" Command="{Binding [nav.up]}" ToolTip="{l:T Nav_Up}">
+              <c:IconGlyph Data="{StaticResource IconUp}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Button Style="{StaticResource IconButton}" Command="{Binding [nav.refresh]}" ToolTip="{l:T Nav_Refresh}">
+              <c:IconGlyph Data="{StaticResource IconRefresh}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+          </StackPanel>
+          <local:AddressBar x:Name="Address" Grid.Column="1" Margin="8,0" DataContext="{Binding SelectedTab}" ToolTip="{l:T Nav_AddressEdit}" ToolTipService.InitialShowDelay="1200" />
+          <Border x:Name="SearchFrame" Grid.Column="2" Width="300" Height="34" CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <c:IconGlyph Data="{StaticResource IconSearch}" Width="15" Height="15" Margin="10,0,6,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBox x:Name="SearchBox" Grid.Column="1" BorderThickness="0" Background="Transparent" Padding="0" VerticalContentAlignment="Center" PreviewKeyDown="OnSearchKeyDown" TextChanged="OnSearchTextChanged" GotKeyboardFocus="OnSearchFocus" LostKeyboardFocus="OnSearchBlur" />
+              <TextBlock x:Name="SearchPlaceholder" Grid.Column="1" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
+              <ToggleButton x:Name="GlobalToggle" Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="28" Margin="0,0,2,0" Checked="OnGlobalToggled" Unchecked="OnGlobalToggled" ToolTip="{l:T Search_Everywhere}" Focusable="False">
+                <c:IconGlyph x:Name="GlobalGlyph" Data="{StaticResource IconThisPC}" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}" />
+              </ToggleButton>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+        <Grid Margin="10,0,10,6">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="NewButton" Style="{StaticResource ToolbarButton}" Click="OnNewMenu" IsEnabled="{Binding SelectedTab.CanWriteHere, FallbackValue=False}">
+              <StackPanel Orientation="Horizontal">
+                <c:IconGlyph Data="{StaticResource IconPlus}" Style="{StaticResource ToolbarIcon}" Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Text="{l:T Cmd_New}" Margin="8,0,6,0" VerticalAlignment="Center" />
+                <c:IconGlyph Data="{StaticResource IconChevronDown}" Width="10" Height="10" />
+              </StackPanel>
+            </Button>
+            <Rectangle Style="{StaticResource CommandBarSeparator}" />
+            <Button Style="{StaticResource IconButton}" Command="{Binding [file.cut]}" ToolTip="{l:T Cmd_Cut}">
+              <c:IconGlyph Data="{StaticResource IconCut}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Button Style="{StaticResource IconButton}" Command="{Binding [file.copy]}" ToolTip="{l:T Cmd_Copy}">
+              <c:IconGlyph Data="{StaticResource IconCopy}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Button Style="{StaticResource IconButton}" Command="{Binding [file.paste]}" ToolTip="{l:T Cmd_Paste}">
+              <c:IconGlyph Data="{StaticResource IconPaste}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Button Style="{StaticResource IconButton}" Command="{Binding [file.rename]}" ToolTip="{l:T Cmd_Rename}">
+              <c:IconGlyph Data="{StaticResource IconRename}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Button Style="{StaticResource IconButton}" Command="{Binding [file.delete]}" ToolTip="{l:T Cmd_Delete}">
+              <c:IconGlyph Data="{StaticResource IconDelete}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Rectangle Style="{StaticResource CommandBarSeparator}" />
+            <Button x:Name="SortButton" Style="{StaticResource ToolbarButton}" Click="OnSortMenu" IsEnabled="{Binding SelectedTab.IsSettings, Converter={StaticResource InverseBool}, FallbackValue=False}">
+              <StackPanel Orientation="Horizontal">
+                <c:IconGlyph Data="{StaticResource IconSort}" Style="{StaticResource ToolbarIcon}" />
+                <TextBlock Text="{l:T Sort_Menu}" Margin="8,0,6,0" VerticalAlignment="Center" />
+                <c:IconGlyph Data="{StaticResource IconChevronDown}" Width="10" Height="10" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="ViewButton" Style="{StaticResource ToolbarButton}" Click="OnViewMenu" IsEnabled="{Binding SelectedTab.IsSettings, Converter={StaticResource InverseBool}, FallbackValue=False}">
+              <StackPanel Orientation="Horizontal">
+                <c:IconGlyph Data="{StaticResource IconView}" Style="{StaticResource ToolbarIcon}" />
+                <TextBlock Text="{l:T View_Menu}" Margin="8,0,6,0" VerticalAlignment="Center" />
+                <c:IconGlyph Data="{StaticResource IconChevronDown}" Width="10" Height="10" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="GroupButton" Style="{StaticResource ToolbarButton}" Click="OnGroupMenu" IsEnabled="{Binding SelectedTab.IsSettings, Converter={StaticResource InverseBool}, FallbackValue=False}">
+              <StackPanel Orientation="Horizontal">
+                <c:IconGlyph Data="{StaticResource IconFilter}" Style="{StaticResource ToolbarIcon}" />
+                <TextBlock Text="{l:T GroupBy_Menu}" Margin="8,0,6,0" VerticalAlignment="Center" />
+                <c:IconGlyph Data="{StaticResource IconChevronDown}" Width="10" Height="10" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal">
+            <ToggleButton Style="{StaticResource IconButton}" IsChecked="{Binding IsPreviewVisible}" ToolTip="{l:T Cmd_TogglePreview}">
+              <c:IconGlyph Data="{StaticResource IconPreview}" Style="{StaticResource ToolbarIcon}" />
+            </ToggleButton>
+            <Button Style="{StaticResource IconButton}" Command="{Binding [palette.open]}" ToolTip="{l:T Cmd_CommandPalette}">
+              <c:IconGlyph Data="{StaticResource IconCommand}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+            <Button x:Name="MoreButton" Style="{StaticResource IconButton}" Click="OnMoreMenu" ToolTip="{l:T Cmd_More}">
+              <c:IconGlyph Data="{StaticResource IconMore}" Style="{StaticResource ToolbarIcon}" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Grid x:Name="ContentGrid" Grid.Row="3">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition x:Name="SidebarColumn" Width="240" MinWidth="170" MaxWidth="520" />
+          <ColumnDefinition Width="5" />
+          <ColumnDefinition Width="*" MinWidth="280" />
+          <ColumnDefinition x:Name="PreviewSplitterColumn" Width="5" />
+          <ColumnDefinition x:Name="PreviewColumn" Width="320" MinWidth="200" MaxWidth="900" />
+        </Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource SidebarBrush}">
+          <local:SidebarView x:Name="Sidebar" DataContext="{Binding Sidebar}" />
+        </Border>
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" Focusable="False" DragCompleted="OnSplitterDragCompleted" />
+        <Grid x:Name="TabHost" Grid.Column="2" Margin="0,6,0,0" />
+        <GridSplitter x:Name="PreviewSplitter" Grid.Column="3" Width="5" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" Focusable="False" DragCompleted="OnSplitterDragCompleted" />
+        <Border x:Name="PreviewHost" Grid.Column="4" Margin="0,6,8,0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource RadiusPanel}">
+          <local:PreviewPane DataContext="{Binding Preview}" />
+        </Border>
+      </Grid>
+
+      <Grid Grid.Row="4" Height="30" Margin="16,0,10,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="{Binding SelectedTab.ItemCountText}" Style="{StaticResource SecondaryText}" FontSize="{DynamicResource FontSizeCaption}" />
+          <TextBlock Text="{Binding SelectedTab.SelectionText}" Style="{StaticResource SecondaryText}" FontSize="{DynamicResource FontSizeCaption}" Margin="16,0,0,0" />
+          <TextBlock Text="{Binding SelectedTab.FreeSpaceText}" Style="{StaticResource SecondaryText}" FontSize="{DynamicResource FontSizeCaption}" Margin="16,0,0,0" />
+          <TextBlock Text="{Binding SelectedTab.SearchInfo}" Style="{StaticResource SecondaryText}" FontSize="{DynamicResource FontSizeCaption}" Margin="16,0,0,0" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="{Binding IndexStatusText}" Style="{StaticResource SecondaryText}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <Button Style="{StaticResource IconButton}" Width="28" Height="24" Command="{Binding [view.details]}" ToolTip="{l:T View_Details}">
+            <c:IconGlyph Data="{StaticResource IconDetails}" Width="14" Height="14" />
+          </Button>
+          <Button Style="{StaticResource IconButton}" Width="28" Height="24" Command="{Binding [view.iconslarge]}" ToolTip="{l:T View_IconsLarge}">
+            <c:IconGlyph Data="{StaticResource IconTiles}" Width="14" Height="14" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <local:CommandPaletteView x:Name="Palette" Grid.RowSpan="5" DataContext="{Binding Palette}" />
+
+      <Border x:Name="Toast" Grid.RowSpan="5" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,44" Padding="16,10" CornerRadius="{DynamicResource RadiusPill}" Background="{DynamicResource PopupBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" Visibility="{Binding ToastText, Converter={StaticResource NullToVisibility}}" IsHitTestVisible="False" MaxWidth="560">
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35" Color="{DynamicResource ShadowColor}" />
+        </Border.Effect>
+        <StackPanel Orientation="Horizontal">
+          <c:IconGlyph x:Name="ToastIcon" Data="{StaticResource IconCheck}" Width="16" Height="16" Margin="0,0,10,0" Foreground="{DynamicResource SuccessBrush}" />
+          <TextBlock Text="{Binding ToastText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

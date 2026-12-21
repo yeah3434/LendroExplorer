@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="lendro-gradient" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+  </defs>
+  <path d="M30,84 C30,62 42,50 64,50 L98,50 C108,50 115,54 121,61 L132,74 L194,74 C214,74 226,86 226,106 L226,190 C226,212 214,224 192,224 L64,224 C42,224 30,212 30,190 Z" fill="url(#lendro-gradient)" fill-opacity="0.55"/>
+  <path d="M30,118 C30,100 41,92 58,92 L198,92 C216,92 226,101 226,118 L226,190 C226,212 214,224 192,224 L64,224 C42,224 30,212 30,190 Z" fill="url(#lendro-gradient)"/>
+  <path d="M82,122 L82,186 L150,186" stroke="#F5F3FF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M150,40 C186,14 236,10 244,26 C250,40 226,64 190,84" stroke="url(#lendro-gradient)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M206,12 C208,26 212,30 226,32 C212,34 208,38 206,52 C204,38 200,34 186,32 C200,30 204,26 206,12 Z" fill="url(#lendro-gradient)"/>
+  <path d="M206,24 C207,30 208,31 214,32 C208,33 207,34 206,40 C205,34 204,33 198,32 C204,31 205,30 206,24 Z" fill="#F5F3FF"/>
+</svg>
